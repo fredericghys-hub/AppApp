@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Search Command Center - Frédéric Ghys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1530;
+    --ink-soft: #3a3554;
+    --muted: #807a99;
+    --line: rgba(255, 255, 255, 0.55);
+    --line-soft: rgba(255, 255, 255, 0.35);
+    --panel: rgba(255, 255, 255, 0.72);
+    --panel-strong: rgba(255, 255, 255, 0.92);
+    --panel-muted: rgba(255, 255, 255, 0.5);
+    --brand: #5b3ed1;
+    --brand-2: #7b5dff;
+    --brand-deep: #2e1a82;
+    --accent: #ff7a90;
+    --green: #16a37a;
+    --amber: #d18b00;
+    --red: #e25268;
+    --blue-soft: #e7eaff;
+    --green-soft: #e0f6ee;
+    --amber-soft: #fff2d6;
+    --red-soft: #ffe3e8;
+    --violet-soft: #efe9ff;
+    --coral-soft: #ffe7ec;
+    --shadow: 0 1px 2px rgba(60, 40, 130, .04), 0 24px 60px rgba(60, 40, 130, .12);
+    --shadow-soft: 0 4px 14px rgba(60, 40, 130, .07);
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; }
+  html { background: #f3e9f4; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Plus Jakarta Sans", Aptos, Calibri, "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1100px 700px at 8% -10%, #ffd8e8 0%, transparent 55%),
+      radial-gradient(1200px 800px at 95% 0%, #f9d6f0 0%, transparent 50%),
+      radial-gradient(1000px 900px at 85% 100%, #cfe5ff 0%, transparent 55%),
+      radial-gradient(900px 800px at 0% 100%, #dbe8ff 0%, transparent 55%),
+      linear-gradient(135deg, #f7e3ee 0%, #ecdcf5 50%, #d9e7ff 100%);
+    background-attachment: fixed;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--brand); text-decoration: none; }
+
+  .app {
+    width: min(1480px, calc(100vw - 32px));
+    margin: 0 auto;
+    padding: 24px 0 40px;
+  }
+
+  .topbar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 22px 26px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+
+  h1 {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(26px, 3.4vw, 38px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+
+  .subtitle {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .button {
+    border: 1px solid rgba(91, 62, 209, 0.12);
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--ink);
+    min-height: 42px;
+    border-radius: 999px;
+    padding: 8px 18px;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 13.5px;
+    box-shadow: 0 2px 8px rgba(60, 40, 130, .06);
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
+    backdrop-filter: blur(10px);
+  }
+
+  .button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(60, 40, 130, .12);
+    background: rgba(255, 255, 255, 1);
+  }
+
+  .button.primary {
+    background: linear-gradient(135deg, #7b5dff 0%, #5b3ed1 60%, #2e1a82 100%);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 8px 22px rgba(91, 62, 209, .35);
+  }
+
+  .button.primary:hover {
+    box-shadow: 0 12px 28px rgba(91, 62, 209, .45);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr) 332px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+
+  .filters {
+    position: sticky;
+    top: 18px;
+    padding: 22px;
+  }
+
+  .filter-title,
+  .panel-title {
+    margin: 0 0 14px;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    font-weight: 800;
+  }
+
+  .field { margin-bottom: 14px; }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  input, select, textarea {
+    width: 100%;
+    border: 1px solid rgba(91, 62, 209, 0.12);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--ink);
+    padding: 11px 14px;
+    min-height: 42px;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 90px;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--brand-2);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(123, 93, 255, .14);
+  }
+
+  ::placeholder { color: #b3aec5; }
+
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .chip {
+    border: 1px solid rgba(91, 62, 209, 0.12);
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 999px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    min-height: 36px;
+    transition: all .15s ease;
+  }
+
+  .chip:hover { background: white; }
+
+  .chip.active {
+    border-color: transparent;
+    color: white;
+    background: linear-gradient(135deg, #7b5dff, #5b3ed1);
+    box-shadow: 0 6px 14px rgba(91, 62, 209, .3);
+  }
+
+  .content {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
+    gap: 12px;
+  }
+
+  .stat {
+    background: var(--panel-strong);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    min-height: 86px;
+    box-shadow: var(--shadow-soft);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(18px);
+  }
+
+  .stat::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, #ff7a90, #7b5dff, #5b3ed1);
+    opacity: .8;
+  }
+
+  .stat strong {
+    display: block;
+    color: var(--ink);
+    font-size: 28px;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .stat span {
+    display: block;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    font-weight: 700;
+  }
+
+  .workspace {
+    overflow: hidden;
+    min-height: 520px;
+  }
+
+  .workspace-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 18px 22px;
+    border-bottom: 1px solid rgba(91, 62, 209, .08);
+    background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.3));
+  }
+
+  .tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    background: rgba(91, 62, 209, .08);
+    border-radius: 999px;
+    border: 1px solid rgba(91, 62, 209, .08);
+  }
+
+  .tab {
+    border: 0;
+    background: transparent;
+    min-height: 32px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    transition: all .15s ease;
+  }
+
+  .tab.active {
+    background: linear-gradient(135deg, #7b5dff, #5b3ed1);
+    color: white;
+    box-shadow: 0 4px 12px rgba(91, 62, 209, .28);
+  }
+
+  .table-wrap {
+    overflow: auto;
+    max-height: calc(100vh - 260px);
+  }
+
+  table {
+    width: 100%;
+    min-width: 980px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: transparent;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: rgba(247, 244, 255, .92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(91, 62, 209, .08);
+    color: var(--muted);
+    text-align: left;
+    padding: 13px 16px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    white-space: nowrap;
+  }
+
+  th.sortable { cursor: pointer; transition: color .15s ease; }
+  th.sortable:hover { color: var(--brand); }
+
+  td {
+    border-bottom: 1px solid rgba(91, 62, 209, .06);
+    padding: 14px 16px;
+    font-size: 13.5px;
+    vertical-align: middle;
+  }
+
+  tbody tr { cursor: pointer; transition: background .15s ease; }
+  tbody tr:hover { background: rgba(123, 93, 255, .06); }
+  tbody tr.selected { background: rgba(123, 93, 255, .1); }
+
+  .company {
+    display: grid;
+    grid-template-columns: 38px 1fr;
+    gap: 12px;
+    align-items: center;
+    min-width: 240px;
+  }
+
+  .company-info { display: grid; gap: 2px; min-width: 0; }
+
+  .company strong {
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .company small {
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 280px;
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    color: white;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+    box-shadow: 0 4px 10px rgba(60, 40, 130, .15);
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .avatar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.5), transparent 55%);
+  }
+  .avatar span { position: relative; z-index: 1; }
+  .av-0 { background: linear-gradient(135deg, #ff9a8b, #ff6a88); }
+  .av-1 { background: linear-gradient(135deg, #7b5dff, #5b3ed1); }
+  .av-2 { background: linear-gradient(135deg, #4facfe, #00c2cb); }
+  .av-3 { background: linear-gradient(135deg, #ffb84d, #ff7a45); }
+  .av-4 { background: linear-gradient(135deg, #43e97b, #2ec4a8); }
+  .av-5 { background: linear-gradient(135deg, #f093fb, #b56cff); }
+  .av-6 { background: linear-gradient(135deg, #fad0c4, #ff9a9e); }
+  .av-7 { background: linear-gradient(135deg, #5ee7df, #6593ff); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    min-height: 24px;
+    padding: 4px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    letter-spacing: 0.01em;
+  }
+
+  .sector-bouw { color: #8a5200; background: var(--amber-soft); }
+  .sector-energie { color: #066c50; background: var(--green-soft); }
+  .sector-saas { color: #2540a6; background: var(--blue-soft); }
+  .sector-rectech { color: #5b3ed1; background: var(--violet-soft); }
+  .sector-other { color: #5a566f; background: #eee9f5; }
+  .status-interesse { color: #8a5200; background: var(--amber-soft); }
+  .status-klaar { color: #2540a6; background: var(--blue-soft); }
+  .status-verzonden { color: #066c50; background: var(--green-soft); }
+  .status-gesprek-hr,
+  .status-gesprek-hiring-manager { color: #5b3ed1; background: var(--violet-soft); }
+  .status-geweigerd,
+  .status-geen-interesse { color: #c0344a; background: var(--red-soft); }
+
+  .fit {
+    display: inline-grid;
+    grid-template-columns: repeat(5, 12px);
+    gap: 2px;
+    color: #ffb547;
+    letter-spacing: 0;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+
+  .priority {
+    font-weight: 800;
+    background: linear-gradient(135deg, #7b5dff, #ff7a90);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 15px;
+  }
+
+  .kanban {
+    display: none;
+    grid-template-columns: repeat(7, minmax(190px, 1fr));
+    gap: 12px;
+    padding: 16px;
+    overflow: auto;
+  }
+
+  .kanban-col {
+    background: rgba(255, 255, 255, .55);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    min-height: 260px;
+    backdrop-filter: blur(14px);
+  }
+
+  .kanban-head {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(91, 62, 209, .08);
+    color: var(--ink-soft);
+    background: rgba(255,255,255,.5);
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+  .cards {
+    display: grid;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .job-card {
+    background: white;
+    border: 1px solid rgba(91, 62, 209, .08);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(60, 40, 130, .06);
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+
+  .job-card:hover {
+    border-color: rgba(123, 93, 255, .35);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(60, 40, 130, .12);
+  }
+  .job-card strong { display: block; color: var(--ink); font-size: 13.5px; font-weight: 700; }
+  .job-card span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+
+  .job-card {
+    cursor: grab;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .job-card.dragging { opacity: .35; }
+  .job-card.drag-ghost {
+    position: fixed;
+    z-index: 50;
+    margin: 0;
+    pointer-events: none;
+    cursor: grabbing;
+    transform: rotate(2.5deg);
+    box-shadow: 0 18px 42px rgba(60, 40, 130, .3);
+    border-color: rgba(123, 93, 255, .55);
+  }
+  .kanban-col.drop-target {
+    background: rgba(123, 93, 255, .12);
+    outline: 2px dashed var(--brand-2);
+    outline-offset: -2px;
+  }
+
+  .cv-view {
+    display: none;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .cv-card {
+    background: white;
+    border: 1px solid rgba(91, 62, 209, .08);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .cv-card strong {
+    display: block;
+    color: var(--ink);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .cv-card span {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+
+  .application-page {
+    display: none;
+    padding: 22px;
+    background: rgba(255,255,255,.35);
+  }
+
+  .application-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: start;
+    border-bottom: 1px solid rgba(91, 62, 209, .08);
+    padding: 0 0 18px;
+    margin-bottom: 18px;
+  }
+
+  .application-hero h2 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 30px;
+    line-height: 1.12;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .application-hero p {
+    margin: 6px 0 0;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .application-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr);
+    gap: 14px;
+  }
+
+  .application-section {
+    border: 1px solid rgba(91, 62, 209, .08);
+    border-radius: var(--radius-md);
+    background: white;
+    padding: 16px 18px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .application-section h3 {
+    margin: 0 0 12px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .doc-list,
+  .reason-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .doc-list li,
+  .reason-list li {
+    border: 1px solid rgba(91, 62, 209, .08);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: rgba(247, 244, 255, .55);
+    font-size: 13px;
+  }
+
+  .doc-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .doc-name {
+    overflow-wrap: anywhere;
+  }
+
+  .button.small {
+    min-height: 32px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .markdown-preview {
+    max-height: 360px;
+    overflow: auto;
+    white-space: pre-wrap;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.6;
+    background: rgba(247, 244, 255, .55);
+    border: 1px solid rgba(91, 62, 209, .06);
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  .detail {
+    position: sticky;
+    top: 18px;
+    padding: 24px;
+    min-height: 520px;
+  }
+
+  .detail h2 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 22px;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .detail .role-title {
+    margin-top: 6px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 18px 0;
+  }
+
+  .meta {
+    background: rgba(247, 244, 255, .6);
+    border: 1px solid rgba(91, 62, 209, .08);
+    border-radius: 12px;
+    padding: 11px 12px;
+    min-height: 60px;
+  }
+
+  .meta span {
+    display: block;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  .meta strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+  }
+
+  .section {
+    border-top: 1px solid rgba(91, 62, 209, .08);
+    padding-top: 16px;
+    margin-top: 16px;
+  }
+
+  .section p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 13px;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .empty {
+    padding: 50px 18px;
+    text-align: center;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .duplicate {
+    color: var(--red);
+    font-weight: 800;
+    font-size: 11.5px;
+  }
+
+  .footer-note {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .footer-note code {
+    background: rgba(91, 62, 209, .08);
+    padding: 2px 8px;
+    border-radius: 6px;
+    color: var(--brand);
+    font-size: 12px;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    background: rgba(46, 26, 130, .35);
+    backdrop-filter: blur(8px);
+    padding: 18px;
+  }
+
+  .modal-backdrop[hidden] { display: none; }
+
+  .modal {
+    width: min(580px, 100%);
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 30px 70px rgba(46, 26, 130, .3);
+    padding: 26px;
+    backdrop-filter: blur(20px);
+  }
+
+  .modal h2 {
+    margin: 0 0 6px;
+    color: var(--ink);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .modal p {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+
+  .modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .modal-grid .wide { grid-column: 1 / -1; }
+
+  .checks {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    min-height: 42px;
+    align-items: center;
+  }
+
+  .checks label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .checks input {
+    width: auto;
+    min-height: auto;
+    accent-color: var(--brand);
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(91, 62, 209, .2);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(91, 62, 209, .35); background-clip: padding-box; border: 2px solid transparent; }
+
+  @media (max-width: 1180px) {
+    .grid { grid-template-columns: 248px minmax(0, 1fr); }
+    .detail { position: static; grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 820px) {
+    .app { width: min(100vw - 16px, 1480px); padding-top: 16px; }
+    .topbar, .grid, .workspace-head { grid-template-columns: 1fr; }
+    .toolbar { justify-content: stretch; }
+    .button { justify-content: center; flex: 1; }
+    .filters { position: static; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kanban { grid-template-columns: repeat(7, 230px); }
+    .modal-grid { grid-template-columns: 1fr; }
+    .application-hero,
+    .application-grid { grid-template-columns: 1fr; }
+    .doc-item { grid-template-columns: 1fr; }
+    .doc-item .button { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div>
+      <h1>Job Search Command Center</h1>
+      <div class="subtitle">Frédéric Ghys · persoonlijke sollicitatie-regie · bijgewerkt 2 juni 2026</div>
+    </div>
+    <div class="toolbar">
+      <a class="button" href="CV-profiel.html" title="Profiel & CV's beheren">Profiel &amp; CV's</a>
+      <button class="button" id="resetBtn" type="button" title="Wis lokale aanpassingen">Reset</button>
+      <button class="button" id="csvBtn" type="button" title="Download gefilterde lijst als CSV">CSV</button>
+      <button class="button primary" id="applyLinkBtn" type="button">Solliciteren</button>
+      <button class="button" id="todayBtn" type="button">Vandaag focussen</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <aside class="panel filters">
+      <p class="filter-title">Filters</p>
+      <div class="field">
+        <label for="search">Zoeken</label>
+        <input id="search" type="search" placeholder="Bedrijf, rol, locatie, contact...">
+      </div>
+      <div class="field">
+        <label for="sector">Sector</label>
+        <select id="sector">
+          <option value="">Alle sectoren</option>
+          <option value="Bouw">Bouw / renovatie</option>
+          <option value="Energie">Energie</option>
+          <option value="SaaS">SaaS / tech</option>
+          <option value="RecTech">Recruitment tech</option>
+          <option value="Other">Overig</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="status">Status</label>
+        <select id="status">
+          <option value="">Alle statussen</option>
+          <option value="Interesse">Interesse</option>
+          <option value="Klaar">Klaar</option>
+          <option value="Verzonden">Verzonden</option>
+          <option value="Gesprek - HR">Gesprek - HR</option>
+          <option value="Gesprek - Hiring Manager">Gesprek - Hiring Manager</option>
+          <option value="Geweigerd">Geweigerd</option>
+          <option value="Geen interesse">Geen interesse</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="type">Contract</label>
+        <select id="type">
+          <option value="">Alle types</option>
+          <option value="Freelance">Freelance</option>
+          <option value="Vast">Vast</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="minfit">Minimale fit</label>
+        <select id="minfit">
+          <option value="0">Alles</option>
+          <option value="3">3+ sterren</option>
+          <option value="4">4+ sterren</option>
+          <option value="5">5 sterren</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Snelle focus</label>
+        <div class="chips" id="focusChips">
+          <button class="chip active" type="button" data-focus="">Alles</button>
+          <button class="chip" type="button" data-focus="hot">Hotlist</button>
+          <button class="chip" type="button" data-focus="blocked">Interesse</button>
+          <button class="chip" type="button" data-focus="followup">Follow-up</button>
+        </div>
+      </div>
+      <button class="button" id="clearBtn" type="button" style="width:100%">Filters wissen</button>
+    </aside>
+
+    <section class="content">
+      <div class="stats" id="stats"></div>
+      <section class="panel workspace">
+        <div class="workspace-head">
+          <div>
+            <p class="panel-title" id="resultTitle">Vacatures</p>
+          </div>
+          <div class="tabs">
+            <button class="tab active" type="button" data-view="table">Tabel</button>
+            <button class="tab" type="button" data-view="kanban">Kanban</button>
+            <button class="tab" type="button" data-view="cvs">CV's</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="tableView">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="score">Prioriteit</th>
+                <th class="sortable" data-sort="company">Bedrijf</th>
+                <th class="sortable" data-sort="status">Status</th>
+                <th class="sortable" data-sort="fit">Fit</th>
+                <th class="sortable" data-sort="type">Type</th>
+                <th class="sortable" data-sort="sector">Sector</th>
+                <th class="sortable" data-sort="date">Datum</th>
+                <th>Volgende actie</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div class="empty" id="emptyTable" hidden>Geen resultaten. Maak de filters wat ruimer.</div>
+        </div>
+        <div class="kanban" id="kanbanView"></div>
+        <div class="cv-view" id="cvView"></div>
+        <div class="application-page" id="applicationView"></div>
+      </section>
+    </section>
+
+    <aside class="panel detail" id="detail"></aside>
+  </main>
+  <div class="footer-note">Aanpassingen aan status, volgende actie en notities worden lokaal in deze browser bewaard. De sollicitatiedossiers blijven in de map <code>Sollicitaties/</code>.</div>
+</div>
+
+<div class="modal-backdrop" id="applyModal" hidden>
+  <form class="modal" id="applyForm">
+    <h2>Solliciteren via link</h2>
+    <p>Plak een vacaturelink. De app maakt het sollicitatiepakket aan, zet de fase op Verzonden en opent de link in een nieuw tabblad.</p>
+    <div class="modal-grid">
+      <div class="field wide">
+        <label for="applyUrl">Vacaturelink</label>
+        <input id="applyUrl" type="url" placeholder="https://..." required>
+      </div>
+      <div class="field">
+        <label for="applyCompany">Bedrijf</label>
+        <input id="applyCompany" placeholder="Wordt uit de link gehaald">
+      </div>
+      <div class="field">
+        <label for="applyRole">Functie</label>
+        <input id="applyRole" placeholder="Bijv. Account Executive">
+      </div>
+      <div class="field">
+        <label for="applyType">Contract</label>
+        <select id="applyType">
+          <option value="Vast">Vast</option>
+          <option value="Freelance">Freelance</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="applySector">Sector</label>
+        <select id="applySector">
+          <option value="Other">Overig</option>
+          <option value="Bouw">Bouw / renovatie</option>
+          <option value="Energie">Energie</option>
+          <option value="SaaS">SaaS / tech</option>
+          <option value="RecTech">Recruitment tech</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="applyCvProfile">CV-profiel</label>
+        <select id="applyCvProfile">
+          <option value="Sales">Sales</option>
+          <option value="BizDev">BizDev</option>
+          <option value="Operations">Operations</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>CV-talen</label>
+        <div class="checks">
+          <label><input type="checkbox" name="applyLang" value="NL" checked> NL</label>
+          <label><input type="checkbox" name="applyLang" value="EN"> EN</label>
+          <label><input type="checkbox" name="applyLang" value="FR"> FR</label>
+        </div>
+      </div>
+      <div class="field wide">
+        <label for="applyNotes">Notitie</label>
+        <textarea id="applyNotes" placeholder="Waarom interessant, welke CV gebruikt, aandachtspunt..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="button" id="cancelApply" type="button">Annuleren</button>
+      <button class="button primary" type="submit">Registreren</button>
+    </div>
+  </form>
+</div>
+
+<script>
+const jobs = [
+  {id:"ardoline", date:"2026-05-14", company:"Ardoline Toiture", role:"Commercial Terrain Freelance Toiture", location:"Brussel", type:"Freelance", sector:"Bouw", sectorLabel:"Dakwerken", status:"Klaar", fit:3, contact:"info@ardoline-toiture.be", url:"https://ardoline-toiture.be/", folder:"2026-05 Ardoline Toiture - Commercial Terrain Freelance Toiture", next:"Mail versturen", notes:"Inbound leads, drone-opmetingen, B2C closing. Volledige cyclus van lead tot ondertekening."},
+  {id:"energyking", date:"2026-05-14", company:"EnergyKing", role:"Sales Advisor", location:"Herent", type:"Freelance", sector:"Energie", sectorLabel:"Hernieuwbare energie", status:"Klaar", fit:3, contact:"energyking.recruitee.com", url:"https://energyking.recruitee.com/o/sales-advisor", folder:"2026-05 EnergyKing - Sales Advisor", next:"Formulier controleren", notes:"Zonnepanelen, warmtepompen, laadpalen en thuisbatterijen. Vlaams-Brabant fit."},
+  {id:"wattmatters", date:"2026-05-14", company:"WattMatters", role:"Business Developer via Artemys", location:"Brussel + Vlaanderen", type:"Vast", sector:"Energie", sectorLabel:"Energietransitie", status:"Klaar", fit:4, contact:"artemys.be", url:"https://www.artemys.be/job/business-developer-construction-sector-energy-efficiency-projects/", folder:"2026-05 WattMatters - Business Developer (via Artemys)", next:"Sollicitatie verzenden", notes:"Construction sector + energy efficiency = sterke hybride match."},
+  {id:"epdm", date:"2026-05-14", company:"EPDM Solutions", role:"Zelfstandig projectadviseur platte daken", location:"Roeselare", type:"Freelance", sector:"Bouw", sectorLabel:"Platte daken / EPDM", status:"Geblokkeerd", fit:3, contact:"dakwerkenepdmsolutions.be", url:"https://dakwerkenepdmsolutions.be/vacatures/", folder:"2026-05 EPDM Solutions - Zelfstandige projectadviseur vertegenwoordiger platte daken", next:"CAPTCHA manueel oplossen", notes:"NL/FR vereist. Klanten B2B, B2C, architecten en overheid."},
+  {id:"buildhive", date:"2026-05-14", company:"Buildhive", role:"Business Development", location:"Gent hybride", type:"Vast", sector:"SaaS", sectorLabel:"Construction SaaS", status:"Geblokkeerd", fit:5, contact:"info@buildhive.be", url:"https://buildhive.be/", folder:"2026-05 Buildhive - Business Development", next:"Goedkeuring / kanaal kiezen", notes:"Eerste commerciële hire. SaaS + construction crossover met Indeed Benelux en F&L."},
+  {id:"keepit", date:"2026-05-14", company:"Keepit", role:"SMB Account Executive Belgium", location:"België remote", type:"Vast", sector:"SaaS", sectorLabel:"Cloud backup SaaS", status:"Klaar", fit:4, contact:"Ann Hege Froseth", url:"https://careers.keepit.com/jobs/7461435-smb-account-executive-belgium", folder:"2026-05 Keepit - SMB Account Executive Belgium", next:"Bevestiging checken", notes:"Remote. SMB segment = sweet spot voor Indeed-stijl velocity sales."},
+  {id:"vdbuild", date:"2026-05-14", company:"VD-Build", role:"Sales Advisor / Verkoper", location:"Sint-Niklaas", type:"Vast", sector:"Bouw", sectorLabel:"Energetische renovatie", status:"Klaar", fit:3, contact:"vd-build.be", url:"https://www.vd-build.be/job/sales-advisor-verkoper/", folder:"2026-05 VD-Build - Sales Advisor Verkoper", next:"Mail verzenden", duplicate:"vdbuild-2", notes:"Isolatie, crepi, gevel, dak en binnenrenovatie."},
+  {id:"renotec", date:"2026-05-14", company:"Renotec", role:"Technisch commercieel verantwoordelijke", location:"Vlaanderen hybride", type:"Vast", sector:"Bouw", sectorLabel:"Energetische renovatie", status:"Klaar", fit:4, contact:"LinkedIn", url:"", folder:"2026-05 Renotec - Technisch commercieel verantwoordelijke Energetische renovaties", next:"LinkedIn-tekst gebruiken", duplicate:"renotec-2", notes:"VME's, syndici en architecten. Senior projectmatige rol."},
+  {id:"everec", date:"2026-05-14", company:"EVEREC", role:"Senior Account Executive SaaS Renewables", location:"Europa remote", type:"Vast", sector:"SaaS", sectorLabel:"B2B SaaS Renewables", status:"Klaar", fit:5, contact:"katie.rafferty@everec.co.uk", url:"https://www.linkedin.com/jobs/view/4406615841/", folder:"2026-05 EVEREC - Senior Account Executive SaaS Renewables", next:"Short note mailen", notes:"Hunter-rol. Mid-market deals $25K-$300K ARR. Renewables + SaaS thesis-fit."},
+  {id:"procore-owners", date:"2026-05-14", company:"Procore", role:"Commercial Account Executive, Owners", location:"Dublin / Londen", type:"Vast", sector:"SaaS", sectorLabel:"Construction SaaS", status:"Top", fit:5, contact:"careers.procore.com", url:"https://careers.procore.com/jobs/commercial-account-executive-owners-dublin-ireland-london-england-united-kingdom", folder:"2026-05 Procore - Commercial Account Executive Owners Dublin London", next:"Remote-optie herevalueren", notes:"Topkandidaat. OTE EUR 103K-142K + equity. Verhuis Ierland geannuleerd, dus enkel zinvol bij remote/hybrid optie."},
+  {id:"notion", date:"2026-05-14", company:"Notion", role:"Account Executive Mid-Market Benelux", location:"Dublin onsite", type:"Vast", sector:"SaaS", sectorLabel:"Productivity SaaS", status:"Top", fit:5, contact:"Ashby", url:"https://jobs.ashbyhq.com/notion/cbd7faf8-e9c9-49d8-8b59-4b5daed79d4b", folder:"2026-05 Notion - Account Executive Mid-Market Benelux Dublin", next:"Alleen heropenen bij remote", notes:"Sterke Indeed Benelux-parallel, maar onsite Dublin is momenteel een harde randvoorwaarde."},
+  {id:"procore-smb", date:"2026-05-14", company:"Procore", role:"SMB Account Executive", location:"Dublin", type:"Vast", sector:"SaaS", sectorLabel:"Construction SaaS", status:"Klaar", fit:5, contact:"careers.procore.com", url:"https://careers.procore.com/jobs/smb-account-executive-dublin-ireland-0f90467c-08fb-44aa-86ac-7c202010869a", folder:"2026-05 Procore - SMB Account Executive Dublin", next:"Remote-optie checken", notes:"Tweede Procore-aanvraag. Construction-native + SMB sales."},
+  {id:"verelst", date:"2026-05-15", company:"Verelst", role:"Freelance Technisch Commercieel Afgevaardigde", location:"België", type:"Freelance", sector:"Bouw", sectorLabel:"Bouw", status:"Klaar", fit:4, contact:"jobs@verelst.be", url:"https://www.verelst.be/vacatures/freelance-technisch-commercieel-afgevaardigde", folder:"2026-05 Verelst - Freelance Technisch Commercieel Afgevaardigde", next:"Mail versturen", notes:"Technisch commercieel = directe fit."},
+  {id:"evm", date:"2026-05-15", company:"EVM Dakwerken", role:"Freelance verkoper dakwerken", location:"Vlaams-Brabant target", type:"Freelance", sector:"Bouw", sectorLabel:"Dak- en gevelwerken", status:"Klaar", fit:3, contact:"info@evmdakwerken.be", url:"https://evmdakwerken.be/", folder:"2026-05 EVM Dakwerken - Freelance verkoop dakwerken", next:"Mail versturen", notes:"Wuustwezel basis, zoekt uitbreiding naar Vlaams-Brabant."},
+  {id:"kerobo", date:"2026-05-15", company:"Kerobo", role:"Commercieel & Operationeel Dak- en Gevelwerken", location:"Antwerpen", type:"Vast", sector:"Bouw", sectorLabel:"Dak- en gevelwerken", status:"Klaar", fit:4, contact:"VDAB 73196765", url:"", folder:"2026-05 Kerobo - Commercieel Operationeel verantwoordelijke Dak- en Gevelwerken", next:"Juiste versie bevestigen", duplicate:"kerobo-2", notes:"Combinatie commercieel + operationeel = directe F&L-fit."},
+  {id:"uct", date:"2026-05-15", company:"UCT", role:"Freelance Business Developer Bouw", location:"Aarschot", type:"Freelance", sector:"Bouw", sectorLabel:"Industriële bouw", status:"Klaar", fit:3, contact:"VDAB 73687333", url:"", folder:"2026-05 UCT - Freelance Business Developer Bouw", next:"Korte motivatie versturen", notes:"Deeltijds ongeveer 1 dag/week. Industriële maintenance, engineering en projectuitvoering."},
+  {id:"bejobs", date:"2026-05-15", company:"BeJobs", role:"Business Developer Freelance B2B Sales", location:"Vlaanderen remote", type:"Freelance", sector:"RecTech", sectorLabel:"HR Tech / Recruitment", status:"Klaar", fit:5, contact:"VDAB 73640406", url:"", folder:"2026-05 BeJobs - Business Developer Freelance B2B Sales", next:"Sollicitatie verzenden", notes:"AI-gedreven jobmatching. Indeed Benelux recruiter-netwerk is direct activeerbaar."},
+  {id:"demasure", date:"2026-05-19", company:"Demasure", role:"Vertegenwoordiger België", location:"Tiegem + heel BE", type:"Vast", sector:"Bouw", sectorLabel:"Veranda's / premium", status:"Klaar", fit:3, contact:"info@demasure.be", url:"https://www.demasure.be/nl/jobs/vertegenwoordiger-belgie", folder:"2026-05 Demasure - Vertegenwoordiger Belgie", next:"Dossier opvolgen", notes:"Premium veranda's, B2C + B2B. Interne opleiding voorzien. NL/FR."},
+  {id:"energyprotect", date:"2026-05-19", company:"Energy Protect", role:"Zelfstandig vertegenwoordiger dakrenovatie", location:"Antwerpen / Limburg / Vlaams-Brabant", type:"Freelance", sector:"Energie", sectorLabel:"Energetische renovatie", status:"Klaar", fit:4, contact:"energyprotect.be", url:"https://www.energyprotect.be/nl/job/zelfstandig-vertegenwoordiger-dakrenovatie-antw-limb-vlbr", folder:"2026-05 Energy Protect - Zelfstandig vertegenwoordiger dakrenovatie", next:"Webformulier invullen", notes:"Dak, isolatie, gevel, ramen, PV, batterij, WP, ventilatie en laadpalen."},
+  {id:"kerobo-2", date:"2026-05-19", company:"Kerobo", role:"Commercieel/Operationeel Dak- en Gevel", location:"Antwerpen", type:"Vast", sector:"Bouw", sectorLabel:"Dak- en gevel", status:"Klaar", fit:4, contact:"VDAB", url:"", folder:"2026-05 Kerobo - Commercieel Operationeel verantwoordelijke Dak- en Gevelwerken", next:"Samenvoegen met 15/05", duplicate:"kerobo", notes:"Dubbel met 2026-05-15 entry. Bevestigen welke versie de juiste is."},
+  {id:"vdbuild-2", date:"2026-05-19", company:"VD-Build", role:"Sales Advisor", location:"Sint-Niklaas", type:"Vast", sector:"Bouw", sectorLabel:"Renovatie", status:"Klaar", fit:3, contact:"vd-build.be", url:"https://www.vd-build.be/job/sales-advisor-verkoper/", folder:"2026-05 VD-Build - Sales Advisor Verkoper", next:"Samenvoegen met 14/05", duplicate:"vdbuild", notes:"Dubbel met 2026-05-14 entry."},
+  {id:"renotec-2", date:"2026-05-22", company:"Renotec", role:"Technisch commercieel verantwoordelijke", location:"Vlaanderen hybride", type:"Vast", sector:"Bouw", sectorLabel:"Restauratie / renovatie", status:"Klaar", fit:4, contact:"LinkedIn", url:"", folder:"2026-05 Renotec - Technisch commercieel verantwoordelijke Energetische renovaties", next:"Samenvoegen met 14/05", duplicate:"renotec", notes:"Dubbel. Bevestig finale versie."},
+  {id:"spott", date:"2026-05-23", company:"Spott", role:"Account Executive Leuven", location:"Leuven remote-friendly", type:"Vast", sector:"RecTech", sectorLabel:"AI-native ATS/CRM", status:"Top", fit:5, contact:"linkedin.com/jobs/view/4411442542", url:"https://spott.io/jobs/account-executive-leuven", folder:"2026-05 Spott - Account Executive Leuven", next:"LinkedIn sollicitatie sturen", notes:"Sterkste fit: Indeed recruitment GTM + Silicon Armada SaaS-startup + recruitersnetwerk."},
+  {id:"emaxsolar", date:"2026-05-26", company:"EmaxSolar", role:"Zelfstandig Salespartner Energietransitie", location:"Vlaams-Brabant / Oost-Vlaanderen", type:"Freelance", sector:"Energie", sectorLabel:"Energietransitie totaal", status:"Klaar", fit:4, contact:"hr@emaxgroup.eu", url:"https://www.linkedin.com/jobs/view/4417060351", folder:"2026-05 EmaxSolar - Zelfstandig Salespartner Energietransitie", next:"Mail versturen", notes:"PV, WP, laadpalen, batterijen en dakwerken. Statuut reeds actief."},
+  {id:"iq", date:"2026-05-27", company:"IQ Solutions", role:"Sales Executive", location:"Evergem / Gent", type:"Vast", sector:"Energie", sectorLabel:"Duurzame renovatie", status:"Klaar", fit:4, contact:"hr@iq-solar.be", url:"https://iq-solutions.be/vacatures/", folder:"2026-05 IQ Solutions - Sales Executive", next:"Mail versturen", notes:"PV, laadpalen, dak, gevel en ramen. B2B + B2C, drietalig."},
+  {id:"sosroof", date:"2026-05-27", company:"SOS Roof", role:"Technico-Commercial Toiture", location:"Brussel Haren", type:"Vast", sector:"Bouw", sectorLabel:"Dakwerken", status:"Geblokkeerd", fit:4, contact:"info@sosroof.be / 02 880 20 20", url:"https://www.sosroof.be/jobs-list/technico-commercial-toiture-bruxelles-haren/", folder:"2026-05 SOS Roof - Technico-Commercial Toiture", next:"Bellen: kandidaturen gesloten?", notes:"Brussel-resident + bouwervaring + bilingue FR/NL = sterk lokaal profiel."},
+  {id:"greenrec", date:"2026-05-28", company:"Green Recruitment", role:"Recruiter contact energietransitie", location:"België", type:"Vast", sector:"Other", sectorLabel:"Recruiter", status:"Klaar", fit:2, contact:"Rob Opalfvens", url:"", folder:"2026-05 Green Recruitment - Rob Opalfvens", next:"Netwerkcontact plannen", notes:"Niet direct een vacature. Aanknopingspunt voor energie/renewables-rollen."},
+  {id:"ckbuild", date:"2026-05-29", company:"CK BUILD", role:"Senior Verkoper-Adviseur Vlaanderen", location:"Zaventem hybride", type:"Freelance", sector:"Bouw", sectorLabel:"Premium totaalrenovatie B2B", status:"Klaar", fit:5, contact:"hr@ckbuild.be", url:"", folder:"2026-05 CK BUILD - Senior Verkoper-Adviseur Vlaanderen", next:"Mail versturen", notes:"Deals EUR 400K-1.5M, target EUR 3M-5M/jaar, 8-10% commissie. Zeer sterke F&L/Cralux/Beddeleem fit."},
+  {id:"parkbee", date:"2026-05-29", company:"ParkBee", role:"Ondernemende Key Account Manager België", location:"BE + Amsterdam", type:"Vast", sector:"SaaS", sectorLabel:"Urban parking tech", status:"Klaar", fit:3, contact:"Sofie van Dingenen (Oryx)", url:"https://oryxbv.com/be/vacatures/", folder:"2026-05 ParkBee - Ondernemende Key Account Manager Belgie", next:"Dossier opvolgen", notes:"Vastgoedeigenaren, hotels en kantoren. Marktleider NL+BE."},
+  {id:"tailormate", date:"2026-05-29", company:"Tailormate", role:"Account Manager Interieurbouw", location:"Mechelen", type:"Vast", sector:"Bouw", sectorLabel:"Interieurbouw projecten", status:"Klaar", fit:4, contact:"kaat@tailormate.be", url:"https://www.tailormate.be/jobs", folder:"2026-05 Tailormate - Account Manager Interieurbouw Mechelen", next:"Dossier opvolgen", notes:"Winkels, restaurants, kantoren en hotels A-Z. VOKA + UNIZO awards."},
+  {id:"care2cover", date:"2026-05-30", company:"Care2Cover", role:"Zelfstandig Commercieel Adviseur Gevelrenovatie", location:"Gent + Henegouwen", type:"Freelance", sector:"Bouw", sectorLabel:"Gevelrenovatie", status:"Klaar", fit:5, contact:"job@care2cover.be", url:"", folder:"2026-05 Care2Cover - Zelfstandig Commercieel Adviseur Gevelrenovatie", next:"Mail versturen", notes:"F&L gevels + Cralux gevel/isolatie + 15+ jaar B2B closing + drietalig."},
+  {id:"woodstoxx", date:"2026-06-02", company:"Woodstoxx", role:"Sales Representative Project Development Brussel", location:"Brussel", type:"Vast", sector:"Bouw", sectorLabel:"Project development / hout", status:"Klaar", fit:4, contact:"Sollicitatiedossier", url:"", folder:"2026-06 Woodstoxx - Sales Representative Project Development Brussel", next:"Dossier vervolledigen", notes:"Nieuw dossier in de map. Profiel lijkt relevant voor projectmatige verkoop in Brussel."}
+];
+
+const STATUS_FLOW = [
+  "Interesse",
+  "Klaar",
+  "Verzonden",
+  "Gesprek - HR",
+  "Gesprek - Hiring Manager",
+  "Geweigerd",
+  "Geen interesse"
+];
+const STORE_KEY = "fg_job_search_overrides_v2";
+const CUSTOM_STORE_KEY = "fg_job_search_custom_jobs_v1";
+const state = {
+  selected: "spott",
+  sortKey: "score",
+  sortDir: -1,
+  view: "table",
+  previousView: "table",
+  focus: "",
+  overrides: loadOverrides(),
+  customJobs: loadCustomJobs(),
+  availableCvs: [],
+  applicationDetails: {},
+  appServerAvailable: false
+};
+
+function loadOverrides() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); }
+  catch { return {}; }
+}
+
+function saveOverrides() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(state.overrides));
+}
+
+function loadCustomJobs() {
+  try { return JSON.parse(localStorage.getItem(CUSTOM_STORE_KEY) || "[]"); }
+  catch { return []; }
+}
+
+function saveCustomJobs() {
+  localStorage.setItem(CUSTOM_STORE_KEY, JSON.stringify(state.customJobs));
+}
+
+function allJobs() {
+  return jobs.concat(state.customJobs);
+}
+
+async function loadServerInfo() {
+  try {
+    const response = await fetch("/api/cvs");
+    if (!response.ok) throw new Error("CV API niet beschikbaar");
+    const data = await response.json();
+    state.availableCvs = data.cvs || [];
+    state.appServerAvailable = true;
+  } catch {
+    state.availableCvs = [
+      {name:"CV_Sales_Dutch.docx", profile:"Sales", language:"Dutch"},
+      {name:"CV_Sales_English.docx", profile:"Sales", language:"English"},
+      {name:"CV_Sales_French.docx", profile:"Sales", language:"French"},
+      {name:"CV_BizDev_Dutch.docx", profile:"BizDev", language:"Dutch"},
+      {name:"CV_BizDev_English.docx", profile:"BizDev", language:"English"},
+      {name:"CV_BizDev_French.docx", profile:"BizDev", language:"French"},
+      {name:"CV_Operations_Dutch.docx", profile:"Operations", language:"Dutch"},
+      {name:"CV_Operations_English.docx", profile:"Operations", language:"English"},
+      {name:"CV_Operations_French.docx", profile:"Operations", language:"French"}
+    ];
+    state.appServerAvailable = false;
+  }
+  render();
+}
+
+function enriched(job) {
+  const o = state.overrides[job.id] || {};
+  const merged = {...job, ...o};
+  merged.status = normalizeStatus(merged.status);
+  merged.score = score(merged);
+  return merged;
+}
+
+function score(job) {
+  let value = job.fit * 20;
+  if (job.status === "Interesse") value += 8;
+  if (job.status === "Klaar") value += 16;
+  if (job.status === "Verzonden") value += 10;
+  if (job.status === "Gesprek - HR") value += 26;
+  if (job.status === "Gesprek - Hiring Manager") value += 34;
+  if (job.status === "Geweigerd" || job.status === "Geen interesse") value -= 30;
+  if (job.type === "Freelance") value += 4;
+  if (job.sector === "RecTech" || job.sector === "SaaS") value += 5;
+  if (job.duplicate) value -= 7;
+  return value;
+}
+
+function el(id) { return document.getElementById(id); }
+function stars(n) { return Array.from({length:5}, (_, i) => i < n ? "★" : "☆").join(""); }
+function sectorClass(s) { return "sector-" + String(s || "other").toLowerCase(); }
+function normalizeStatus(status) {
+  if (status === "Top" || status === "Geblokkeerd") return "Interesse";
+  if (status === "Gesprek") return "Gesprek - HR";
+  return STATUS_FLOW.includes(status) ? status : "Interesse";
+}
+function statusClass(s) {
+  return "status-" + normalizeStatus(s).toLowerCase().replace(/\s+/g, "-");
+}
+function fmtDate(value) {
+  return new Intl.DateTimeFormat("nl-BE", {day:"2-digit", month:"2-digit"}).format(new Date(value + "T12:00:00"));
+}
+
+function avatarClass(name) {
+  let hash = 0;
+  for (let i = 0; i < (name || "").length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  return "av-" + (hash % 8);
+}
+
+function todayIso() {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function normalizeUrl(value) {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+function inferCompanyFromUrl(value) {
+  try {
+    const url = new URL(normalizeUrl(value));
+    const parts = url.hostname.replace(/^www\./, "").split(".");
+    const raw = parts.length > 2 && ["jobs","careers","apply"].includes(parts[0]) ? parts[1] : parts[0];
+    return raw.replace(/[-_]+/g, " ").replace(/\b\w/g, char => char.toUpperCase());
+  } catch {
+    return "";
+  }
+}
+
+function currentRows() {
+  const q = el("search").value.trim().toLowerCase();
+  const sector = el("sector").value;
+  const status = el("status").value;
+  const type = el("type").value;
+  const minfit = Number(el("minfit").value);
+  let rows = allJobs().map(enriched).filter(job => {
+    if (sector && job.sector !== sector) return false;
+    if (status && job.status !== status) return false;
+    if (type && job.type !== type) return false;
+    if (job.fit < minfit) return false;
+    if (state.focus === "hot" && !(job.fit >= 5 || job.status === "Gesprek - HR" || job.status === "Gesprek - Hiring Manager")) return false;
+    if (state.focus === "blocked" && job.status !== "Interesse" && !job.duplicate) return false;
+    if (state.focus === "followup" && !/verzenden|opvolgen|checken|bellen|formulier/i.test(job.next || "")) return false;
+    if (q) {
+      const hay = [job.company, job.role, job.location, job.type, job.sectorLabel, job.contact, job.next, job.notes].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  rows.sort((a, b) => {
+    const av = a[state.sortKey];
+    const bv = b[state.sortKey];
+    if (av === bv) return a.company.localeCompare(b.company) * state.sortDir;
+    if (typeof av === "number") return (av - bv) * state.sortDir;
+    return String(av).localeCompare(String(bv), "nl") * state.sortDir;
+  });
+  return rows;
+}
+
+function renderStats(rows) {
+  const all = allJobs().map(enriched);
+  const interest = all.filter(j => j.status === "Interesse").length;
+  const ready = all.filter(j => j.status === "Klaar").length;
+  const sent = all.filter(j => j.status === "Verzonden").length;
+  const interviews = all.filter(j => j.status === "Gesprek - HR" || j.status === "Gesprek - Hiring Manager").length;
+  const hot = all.filter(j => j.fit >= 5).length;
+  el("stats").innerHTML = [
+    ["Totaal dossiers", all.length],
+    ["In beeld", rows.length],
+    ["Interesse", interest],
+    ["Klaar", ready],
+    ["Verzonden", sent],
+    ["Gesprekken", interviews],
+    ["5 sterren", hot]
+  ].map(([label, value]) => `<div class="stat"><strong>${value}</strong><span>${label}</span></div>`).join("");
+}
+
+function renderTable(rows) {
+  el("tbody").innerHTML = rows.map(job => {
+    const initial = escapeHtml((job.company || "?").trim().charAt(0).toUpperCase());
+    return `
+    <tr data-id="${job.id}" class="${job.id === state.selected ? "selected" : ""}">
+      <td><span class="priority">${job.score}</span></td>
+      <td>
+        <div class="company">
+          <span class="avatar ${avatarClass(job.company)}"><span>${initial}</span></span>
+          <span class="company-info">
+            <strong>${escapeHtml(job.company)}</strong>
+            <small>${escapeHtml(job.role)}</small>
+            ${job.duplicate ? `<span class="duplicate">Dubbel dossier</span>` : ""}
+          </span>
+        </div>
+      </td>
+      <td><span class="badge ${statusClass(job.status)}">${job.status}</span></td>
+      <td><span class="fit">${stars(job.fit)}</span></td>
+      <td>${escapeHtml(job.type)}</td>
+      <td><span class="badge ${sectorClass(job.sector)}">${job.sector}</span></td>
+      <td>${fmtDate(job.date)}</td>
+      <td>${escapeHtml(job.next || "")}</td>
+    </tr>`;
+  }).join("");
+  el("emptyTable").hidden = rows.length > 0;
+  [...el("tbody").querySelectorAll("tr")].forEach(row => row.addEventListener("click", () => selectJob(row.dataset.id)));
+}
+
+function renderKanban(rows) {
+  el("kanbanView").innerHTML = STATUS_FLOW.map(status => {
+    const cards = rows.filter(j => j.status === status).map(job => {
+      const initial = escapeHtml((job.company || "?").trim().charAt(0).toUpperCase());
+      return `
+      <article class="job-card" data-id="${job.id}">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">
+          <span class="avatar ${avatarClass(job.company)}" style="width:30px;height:30px;font-size:12px"><span>${initial}</span></span>
+          <strong>${escapeHtml(job.company)}</strong>
+        </div>
+        <span>${escapeHtml(job.role)}</span>
+        <span>${stars(job.fit)} · ${escapeHtml(job.next || "Geen actie")}</span>
+      </article>`;
+    }).join("");
+    return `<section class="kanban-col" data-status="${escapeAttr(status)}"><div class="kanban-head">${status} · ${rows.filter(j => j.status === status).length}</div><div class="cards">${cards || ""}</div></section>`;
+  }).join("");
+  [...el("kanbanView").querySelectorAll(".job-card")].forEach(card => card.addEventListener("pointerdown", onCardPointerDown));
+}
+
+// --- Kanban drag & drop (muis + touch via Pointer Events) ---
+let kanbanDrag = null;
+
+function onCardPointerDown(e) {
+  if (e.button !== undefined && e.button !== 0) return;
+  const card = e.currentTarget;
+  kanbanDrag = {
+    id: card.dataset.id,
+    card,
+    startX: e.clientX,
+    startY: e.clientY,
+    offsetX: 0,
+    offsetY: 0,
+    moved: false,
+    ghost: null
+  };
+  document.addEventListener("pointermove", onCardPointerMove);
+  document.addEventListener("pointerup", onCardPointerUp);
+  document.addEventListener("pointercancel", onCardPointerUp);
+}
+
+function onCardPointerMove(e) {
+  if (!kanbanDrag) return;
+  const dx = e.clientX - kanbanDrag.startX;
+  const dy = e.clientY - kanbanDrag.startY;
+  if (!kanbanDrag.moved) {
+    if (Math.hypot(dx, dy) < 6) return;
+    kanbanDrag.moved = true;
+    const rect = kanbanDrag.card.getBoundingClientRect();
+    kanbanDrag.offsetX = kanbanDrag.startX - rect.left;
+    kanbanDrag.offsetY = kanbanDrag.startY - rect.top;
+    const ghost = kanbanDrag.card.cloneNode(true);
+    ghost.classList.add("drag-ghost");
+    ghost.style.width = rect.width + "px";
+    document.body.appendChild(ghost);
+    kanbanDrag.ghost = ghost;
+    kanbanDrag.card.classList.add("dragging");
+  }
+  e.preventDefault();
+  kanbanDrag.ghost.style.left = (e.clientX - kanbanDrag.offsetX) + "px";
+  kanbanDrag.ghost.style.top = (e.clientY - kanbanDrag.offsetY) + "px";
+  const col = columnAtPoint(e.clientX, e.clientY);
+  [...el("kanbanView").querySelectorAll(".kanban-col")].forEach(c => c.classList.toggle("drop-target", c === col));
+}
+
+function onCardPointerUp(e) {
+  document.removeEventListener("pointermove", onCardPointerMove);
+  document.removeEventListener("pointerup", onCardPointerUp);
+  document.removeEventListener("pointercancel", onCardPointerUp);
+  if (!kanbanDrag) return;
+  const drag = kanbanDrag;
+  kanbanDrag = null;
+  if (!drag.moved) { selectJob(drag.id); return; }
+  e.preventDefault();
+  const col = columnAtPoint(e.clientX, e.clientY);
+  if (drag.ghost) drag.ghost.remove();
+  drag.card.classList.remove("dragging");
+  [...el("kanbanView").querySelectorAll(".kanban-col")].forEach(c => c.classList.remove("drop-target"));
+  if (col && col.dataset.status) moveJobToStatus(drag.id, col.dataset.status);
+}
+
+function columnAtPoint(x, y) {
+  const target = document.elementFromPoint(x, y);
+  return target ? target.closest(".kanban-col") : null;
+}
+
+function moveJobToStatus(id, newStatus) {
+  const job = enriched(allJobs().find(j => j.id === id));
+  if (!job || job.status === newStatus) return;
+  state.overrides[id] = { ...(state.overrides[id] || {}), status: newStatus };
+  saveOverrides();
+  render();
+}
+
+async function loadApplicationDetail(job) {
+  if (!state.appServerAvailable || !job.folder) return null;
+  if (state.applicationDetails[job.folder]) return state.applicationDetails[job.folder];
+  try {
+    const response = await fetch(`/api/application?folder=${encodeURIComponent(job.folder)}`);
+    if (!response.ok) throw new Error("Dossier niet beschikbaar");
+    const detail = await response.json();
+    state.applicationDetails[job.folder] = detail;
+    return detail;
+  } catch {
+    return null;
+  }
+}
+
+function documentGroups(detail) {
+  const files = detail?.files || [];
+  return {
+    cvs: files.filter(file => /^cv\b/i.test(file.name)),
+    letters: files.filter(file => /motivatie|cover letter/i.test(file.name)),
+    vacancy: files.filter(file => /^vacature\.md$/i.test(file.name)),
+    mail: files.filter(file => /mailtekst|short note/i.test(file.name)),
+    other: files.filter(file => !/^cv\b/i.test(file.name) && !/motivatie|cover letter|^vacature\.md$|mailtekst|short note/i.test(file.name))
+  };
+}
+
+function inferReasons(job, detail) {
+  const reasons = [];
+  if (job.fit >= 5) reasons.push("Hoge fit-score: dit dossier staat inhoudelijk dicht bij je profiel.");
+  if (job.sector === "Bouw") reasons.push("Bouw/renovatie sluit aan bij F&L, Cralux en je projectmatige ervaring.");
+  if (job.sector === "SaaS") reasons.push("SaaS sluit aan bij je eerdere B2B tech-sales en Indeed Benelux ervaring.");
+  if (job.sector === "RecTech") reasons.push("Recruitment tech past bij je Indeed-netwerk en kennis van hiring workflows.");
+  if (job.sector === "Energie") reasons.push("Energietransitie combineert je bouwervaring met je energie-interesse.");
+  if (/brussel|belgië|vlaanderen|remote/i.test(job.location || "")) reasons.push("Locatie of werkvorm lijkt praktisch haalbaar vanuit je huidige situatie.");
+  if (/freelance/i.test(job.type || "")) reasons.push("Freelance past bij je bestaande zelfstandige statuut.");
+  if (detail?.vacancy) {
+    const lines = detail.vacancy.split(/\r?\n/).filter(line => /\*\*Sterke fit|\*\*Topfit|fit:|match|USP|ervaring/i.test(line));
+    lines.slice(0, 2).forEach(line => reasons.push(line.replace(/^[#*\-\s]+/, "").replace(/\*\*/g, "")));
+  }
+  return [...new Set(reasons)].slice(0, 6);
+}
+
+function renderDocList(title, files, folderName) {
+  return `
+    <div class="application-section">
+      <h3>${title}</h3>
+      <ul class="doc-list">
+        ${files.length ? files.map(file => `<li class="doc-item">
+          <span class="doc-name">${escapeHtml(file.name)}${file.kind ? ` <span class="badge sector-other">${escapeHtml(file.kind)}</span>` : ""}</span>
+          <button class="button small" type="button" data-open-folder="${escapeAttr(folderName || "")}" data-open-file="${escapeAttr(file.name)}">Openen</button>
+        </li>`).join("") : "<li>Nog niet gevonden in de map.</li>"}
+      </ul>
+    </div>`;
+}
+
+async function openDossierFile(folder, file) {
+  if (!state.appServerAvailable) {
+    alert("Start de lokale app-server om bestanden rechtstreeks te openen.");
+    return;
+  }
+  try {
+    const response = await fetch("/api/open-file", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({folder, file})
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Bestand kon niet worden geopend.");
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+function markdownExcerpt(text, fallback) {
+  if (!text) return fallback;
+  return text.trim().slice(0, 2600);
+}
+
+async function openApplicationPage(id) {
+  const job = enriched(allJobs().find(j => j.id === id));
+  if (!job) return;
+  state.selected = id;
+  state.previousView = state.view === "application" ? state.previousView : state.view;
+  state.view = "application";
+  render();
+  const detail = await loadApplicationDetail(job);
+  renderApplicationPage(job, detail);
+}
+
+function renderApplicationPage(job, detail) {
+  const groups = documentGroups(detail);
+  const reasons = inferReasons(job, detail);
+  const folderText = detail?.found ? detail.folderName : job.folder || "Nog geen map gekoppeld";
+  const initial = escapeHtml((job.company || "?").trim().charAt(0).toUpperCase());
+  el("applicationView").innerHTML = `
+    <div class="application-hero">
+      <div>
+        <button class="button" id="backToList" type="button">← Terug</button>
+        <div style="display:flex;gap:14px;align-items:center;margin-top:14px">
+          <span class="avatar ${avatarClass(job.company)}" style="width:54px;height:54px;font-size:20px"><span>${initial}</span></span>
+          <div>
+            <h2>${escapeHtml(job.company)}</h2>
+            <p>${escapeHtml(job.role)}</p>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <span class="badge ${statusClass(job.status)}">${escapeHtml(job.status)}</span>
+        ${job.url ? `<a class="button primary" href="${escapeAttr(job.url)}" target="_blank" rel="noreferrer">Vacature openen</a>` : ""}
+      </div>
+    </div>
+    <div class="application-grid">
+      <div class="application-section">
+        <h3>Waarom deze vacature past</h3>
+        <ul class="reason-list">
+          ${reasons.length ? reasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join("") : "<li>Voeg match-redenen toe in Vacature.md of in de notities van dit dossier.</li>"}
+        </ul>
+      </div>
+      <div class="application-section">
+        <h3>Dossiermap</h3>
+        <p>${escapeHtml(folderText)}</p>
+        <p style="margin-top:8px;color:var(--muted);font-size:13px">${detail?.found ? "Bestanden gelezen uit Sollicitaties/." : "Map niet gevonden via de lokale server."}</p>
+      </div>
+      ${renderDocList("CV", groups.cvs, job.folder)}
+      ${renderDocList("Motivatiebrief", groups.letters, job.folder)}
+      ${renderDocList("Vacature en mailtekst", groups.vacancy.concat(groups.mail), job.folder)}
+      <div class="application-section">
+        <h3>Motivatiebrief preview</h3>
+        <div class="markdown-preview">${escapeHtml(markdownExcerpt(detail?.motivation, "Geen motivatiebrief-preview gevonden. Maak of open de motivatiebrief in de sollicitatiemap."))}</div>
+      </div>
+      <div class="application-section" style="grid-column:1 / -1">
+        <h3>Vacature / match-analyse</h3>
+        <div class="markdown-preview">${escapeHtml(markdownExcerpt(detail?.vacancy, job.notes || "Geen Vacature.md gevonden voor dit dossier."))}</div>
+      </div>
+    </div>`;
+  el("backToList").addEventListener("click", () => {
+    state.view = state.previousView === "application" ? "table" : state.previousView;
+    render();
+  });
+  el("applicationView").querySelectorAll("[data-open-file]").forEach(button => {
+    button.addEventListener("click", event => {
+      event.stopPropagation();
+      openDossierFile(button.dataset.openFolder, button.dataset.openFile);
+    });
+  });
+}
+
+function renderCvs() {
+  const groups = state.availableCvs.reduce((acc, cv) => {
+    const key = cv.profile || "Algemeen";
+    acc[key] = acc[key] || [];
+    acc[key].push(cv);
+    return acc;
+  }, {});
+  const status = state.appServerAvailable
+    ? "Lokale server actief: deze CV's kunnen automatisch naar een sollicitatiemap worden gekopieerd."
+    : "Statische modus: CV's worden getoond, maar automatisch kopiëren vraagt de lokale server.";
+  el("cvView").innerHTML = `
+    <article class="cv-card">
+      <strong>CV-bibliotheek</strong>
+      <span>${escapeHtml(status)}</span>
+    </article>
+    ${Object.entries(groups).map(([profile, files]) => `
+      <article class="cv-card">
+        <strong>${escapeHtml(profile)}</strong>
+        ${files.map(file => `<span>${escapeHtml(file.language || "")} · ${escapeHtml(file.name)}</span>`).join("")}
+      </article>
+    `).join("")}`;
+}
+
+function selectJob(id) {
+  openApplicationPage(id);
+}
+
+function renderDetail(rows) {
+  const job = enriched(allJobs().find(j => j.id === state.selected) || rows[0] || allJobs()[0]);
+  state.selected = job.id;
+  const folderPath = `Sollicitaties/${job.folder}`;
+  const initial = escapeHtml((job.company || "?").trim().charAt(0).toUpperCase());
+  el("detail").innerHTML = `
+    <p class="panel-title">Dossier</p>
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:6px">
+      <span class="avatar ${avatarClass(job.company)}" style="width:44px;height:44px;font-size:16px"><span>${initial}</span></span>
+      <div>
+        <h2>${escapeHtml(job.company)}</h2>
+      </div>
+    </div>
+    <div class="role-title">${escapeHtml(job.role)}</div>
+    <div class="meta-grid">
+      <div class="meta"><span>Status</span><strong><span class="badge ${statusClass(job.status)}">${job.status}</span></strong></div>
+      <div class="meta"><span>Fit</span><strong class="fit">${stars(job.fit)}</strong></div>
+      <div class="meta"><span>Type</span><strong>${escapeHtml(job.type)}</strong></div>
+      <div class="meta"><span>Locatie</span><strong>${escapeHtml(job.location)}</strong></div>
+      <div class="meta"><span>Sector</span><strong>${escapeHtml(job.sectorLabel)}</strong></div>
+      <div class="meta"><span>Contact</span><strong>${escapeHtml(job.contact || "-")}</strong></div>
+    </div>
+
+    <div class="section">
+      <label for="detailStatus">Status aanpassen</label>
+      <select id="detailStatus">${STATUS_FLOW.map(s => `<option ${s === job.status ? "selected" : ""}>${s}</option>`).join("")}</select>
+    </div>
+    <div class="section">
+      <label for="detailNext">Volgende actie</label>
+      <input id="detailNext" value="${escapeAttr(job.next || "")}">
+    </div>
+    <div class="section">
+      <label for="detailNotes">Notities</label>
+      <textarea id="detailNotes">${escapeHtml(job.notes || "")}</textarea>
+    </div>
+    <div class="actions">
+      <button class="button primary" id="saveDetail" type="button">Bewaren</button>
+      ${job.url ? `<a class="button" href="${escapeAttr(job.url)}" target="_blank" rel="noreferrer">Vacature</a>` : `<button class="button" type="button" disabled>Geen URL</button>`}
+    </div>
+    <div class="section">
+      <p><strong>Map:</strong> ${escapeHtml(folderPath)}</p>
+      ${job.duplicate ? `<p class="duplicate" style="margin-top:8px">Dubbel met: ${job.duplicate}. Beslis welke map leidend is.</p>` : ""}
+    </div>`;
+
+  el("saveDetail").addEventListener("click", () => {
+    state.overrides[job.id] = {
+      status: el("detailStatus").value,
+      next: el("detailNext").value.trim(),
+      notes: el("detailNotes").value.trim()
+    };
+    saveOverrides();
+    render();
+  });
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
+}
+
+function escapeAttr(value) {
+  return escapeHtml(value).replace(/`/g, "&#096;");
+}
+
+function render() {
+  const rows = currentRows();
+  renderStats(rows);
+  renderTable(rows);
+  renderKanban(rows);
+  renderCvs();
+  if (state.view === "application") {
+    const selectedJob = enriched(allJobs().find(j => j.id === state.selected) || rows[0] || allJobs()[0]);
+    renderApplicationPage(selectedJob, state.applicationDetails[selectedJob.folder]);
+  }
+  renderDetail(rows);
+  el("resultTitle").textContent = `${rows.length} vacatures in beeld`;
+  el("tableView").style.display = state.view === "table" ? "block" : "none";
+  el("kanbanView").style.display = state.view === "kanban" ? "grid" : "none";
+  el("cvView").style.display = state.view === "cvs" ? "grid" : "none";
+  el("applicationView").style.display = state.view === "application" ? "block" : "none";
+}
+
+function exportCsv() {
+  const rows = currentRows();
+  const cols = ["date","company","role","location","type","sector","status","fit","contact","next","url","folder"];
+  const csv = [cols.join(";")].concat(rows.map(r => cols.map(c => `"${String(r[c] || "").replace(/"/g, '""')}"`).join(";"))).join("\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "vacature-overzicht.csv";
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function openApplyModal() {
+  el("applyForm").reset();
+  el("applySector").value = "Other";
+  el("applyType").value = "Vast";
+  el("applyCvProfile").value = "Sales";
+  document.querySelectorAll('input[name="applyLang"]').forEach(input => input.checked = input.value === "NL");
+  el("applyModal").hidden = false;
+  el("applyUrl").focus();
+}
+
+function closeApplyModal() {
+  el("applyModal").hidden = true;
+}
+
+function clearFiltersForNewJob() {
+  ["search","sector","status","type"].forEach(id => el(id).value = "");
+  el("minfit").value = "0";
+  state.focus = "";
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.focus === ""));
+}
+
+async function registerApplicationFromLink(event) {
+  event.preventDefault();
+  const normalized = normalizeUrl(el("applyUrl").value);
+  let parsed;
+  try {
+    parsed = new URL(normalized);
+  } catch {
+    el("applyUrl").focus();
+    el("applyUrl").setCustomValidity("Plak een geldige link.");
+    el("applyUrl").reportValidity();
+    return;
+  }
+  el("applyUrl").setCustomValidity("");
+
+  const company = el("applyCompany").value.trim() || inferCompanyFromUrl(normalized) || "Nieuwe sollicitatie";
+  const role = el("applyRole").value.trim() || "Sollicitatie via link";
+  const sector = el("applySector").value;
+  const type = el("applyType").value;
+  const date = todayIso();
+  const id = `custom-${Date.now()}`;
+  const note = el("applyNotes").value.trim();
+  const cvProfile = el("applyCvProfile").value;
+  const languages = [...document.querySelectorAll('input[name="applyLang"]:checked')].map(input => input.value);
+  if (languages.length === 0) {
+    alert("Kies minstens één CV-taal.");
+    return;
+  }
+  const submitButton = el("applyForm").querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  submitButton.textContent = "Bezig...";
+  let serverResult = null;
+  if (state.appServerAvailable) {
+    try {
+      const response = await fetch("/api/apply", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({url: normalized, company, role, type, sector, notes: note, cvProfile, languages})
+      });
+      serverResult = await response.json();
+      if (!response.ok) throw new Error(serverResult.error || "Dossier kon niet worden aangemaakt.");
+    } catch (error) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Registreren";
+      alert(error.message);
+      return;
+    }
+  }
+  const job = {
+    id,
+    date,
+    company,
+    role,
+    location: "Nog aan te vullen",
+    type,
+    sector,
+    sectorLabel: sector === "Other" ? "Toegevoegd via link" : sector,
+    status: "Verzonden",
+    fit: 3,
+    contact: parsed.hostname,
+    url: normalized,
+    folder: serverResult?.folderName || `Toegevoegd via link - ${company}`,
+    next: "Bevestiging opvolgen",
+    notes: [
+      note || `Sollicitatie geregistreerd via link op ${date}.`,
+      `CV-profiel: ${cvProfile}. Talen: ${languages.join(", ")}.`,
+      serverResult ? `Dossier aangemaakt: ${serverResult.folderName}. Bestanden: ${serverResult.files.join(", ")}.` : "Statische modus: maak de map en kopieer CV's manueel of start job_app_server.py."
+    ].join(" ")
+  };
+
+  state.customJobs.push(job);
+  saveCustomJobs();
+  state.selected = id;
+  clearFiltersForNewJob();
+  closeApplyModal();
+  submitButton.disabled = false;
+  submitButton.textContent = "Registreren";
+  render();
+  window.open(normalized, "_blank", "noopener");
+}
+
+["search","sector","status","type","minfit"].forEach(id => el(id).addEventListener("input", render));
+document.querySelectorAll("th.sortable").forEach(th => th.addEventListener("click", () => {
+  const key = th.dataset.sort;
+  if (state.sortKey === key) state.sortDir *= -1;
+  else {
+    state.sortKey = key;
+    state.sortDir = key === "company" ? 1 : -1;
+  }
+  render();
+}));
+document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+  state.view = btn.dataset.view;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === btn));
+  render();
+}));
+document.querySelectorAll(".chip").forEach(btn => btn.addEventListener("click", () => {
+  state.focus = btn.dataset.focus;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
+  render();
+}));
+el("clearBtn").addEventListener("click", () => {
+  ["search","sector","status","type"].forEach(id => el(id).value = "");
+  el("minfit").value = "0";
+  state.focus = "";
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.focus === ""));
+  render();
+});
+el("todayBtn").addEventListener("click", () => {
+  el("minfit").value = "4";
+  el("status").value = "";
+  state.focus = "hot";
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.focus === "hot"));
+  render();
+});
+el("csvBtn").addEventListener("click", exportCsv);
+el("applyLinkBtn").addEventListener("click", openApplyModal);
+el("cancelApply").addEventListener("click", closeApplyModal);
+el("applyUrl").addEventListener("input", () => {
+  el("applyUrl").setCustomValidity("");
+  if (!el("applyCompany").value.trim()) el("applyCompany").value = inferCompanyFromUrl(el("applyUrl").value);
+});
+el("applyModal").addEventListener("click", event => {
+  if (event.target === el("applyModal")) closeApplyModal();
+});
+el("applyForm").addEventListener("submit", registerApplicationFromLink);
+el("resetBtn").addEventListener("click", () => {
+  if (confirm("Lokale status-, notitie- en link-sollicitatie-aanpassingen wissen?")) {
+    localStorage.removeItem(STORE_KEY);
+    localStorage.removeItem(CUSTOM_STORE_KEY);
+    state.overrides = {};
+    state.customJobs = [];
+    render();
+  }
+});
+
+render();
+loadServerInfo();
+</script>
+</body>
+</html>
